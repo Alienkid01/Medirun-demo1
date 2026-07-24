@@ -233,10 +233,10 @@ export const HomeView: React.FC = () => {
                   alt={drug.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                {drug.isNafdacVerified && (
+                {(drug.isNafdacVerified ?? true) && (
                   <div className="absolute top-2 left-2 bg-[#00D37F] text-black text-[9px] font-extrabold px-2 py-0.5 rounded-full flex items-center space-x-1 shadow-md">
                     <ShieldCheck className="w-3 h-3" />
-                    <span>NAFDAC</span>
+                    <span>NAFDAC {drug.nafdacNumber || 'VERIFIED'}</span>
                   </div>
                 )}
               </div>

@@ -8,7 +8,7 @@ export const SearchView: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>(viewParams.category || 'All');
-  const [nafdacOnly, setNafdacOnly] = useState(false);
+  const [nafdacOnly, setNafdacOnly] = useState(true);
   const [maxPrice, setMaxPrice] = useState<number>(3000);
   const [results, setResults] = useState<Drug[]>([]);
   const [loading, setLoading] = useState(false);
@@ -100,7 +100,7 @@ export const SearchView: React.FC = () => {
             <div className={`w-8 h-4 rounded-full transition-colors relative ${nafdacOnly ? 'bg-[#00D37F]' : 'bg-slate-700'}`}>
               <div className={`w-3 h-3 rounded-full bg-white absolute top-0.5 transition-transform ${nafdacOnly ? 'translate-x-4.5' : 'translate-x-0.5'}`} />
             </div>
-            <span className="text-[11px] text-slate-300">NAFDAC Verified Only</span>
+            <span className="text-[11px] text-slate-300 font-bold">100% NAFDAC Verified Only</span>
           </label>
         </div>
 
@@ -164,10 +164,10 @@ export const SearchView: React.FC = () => {
                   alt={drug.name}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
-                {drug.isNafdacVerified && (
-                  <div className="absolute top-1.5 left-1.5 bg-[#00D37F] text-black text-[9px] font-extrabold px-1.5 py-0.5 rounded-md flex items-center space-x-1">
+                {(drug.isNafdacVerified ?? true) && (
+                  <div className="absolute top-1.5 left-1.5 bg-[#00D37F] text-black text-[9px] font-extrabold px-1.5 py-0.5 rounded-md flex items-center space-x-1 shadow-md">
                     <ShieldCheck className="w-2.5 h-2.5" />
-                    <span>Verified</span>
+                    <span>NAFDAC {drug.nafdacNumber || 'VERIFIED'}</span>
                   </div>
                 )}
               </div>

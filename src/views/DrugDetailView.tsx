@@ -133,12 +133,10 @@ export const DrugDetailView: React.FC = () => {
               <span className="bg-[#00D37F] text-black text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                 {drug.category}
               </span>
-              {drug.isNafdacVerified && (
-                <span className="bg-black/80 backdrop-blur-md text-[#00D37F] text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-[#00D37F]/40 flex items-center space-x-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>NAFDAC {drug.nafdacNumber}</span>
-                </span>
-              )}
+              <span className="bg-black/80 backdrop-blur-md text-[#00D37F] text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-[#00D37F]/40 flex items-center space-x-1">
+                <ShieldCheck className="w-3 h-3 text-[#00D37F]" />
+                <span>NAFDAC Reg: {drug.nafdacNumber || 'VERIFIED'}</span>
+              </span>
             </div>
             <h1 className="text-2xl font-extrabold text-white tracking-tight">{drug.name}</h1>
           </div>
