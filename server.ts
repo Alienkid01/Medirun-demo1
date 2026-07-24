@@ -105,7 +105,7 @@ Respond ONLY in valid JSON format without markdown ticks or preambles, matching 
 }`;
 
       const interaction = await ai.interactions.create({
-        model: 'gemini-2.0-flash-exp',
+        model: 'gemini-3.6-flash',
         input: prompt,
       });
 
@@ -231,7 +231,7 @@ Return ONLY valid JSON matching this exact structure without markdown code block
 
       // For now, use text-only mode (image support may require different API method)
       const interaction = await ai.interactions.create({
-        model: 'gemini-2.0-flash-exp',
+        model: 'gemini-3.6-flash',
         input: promptText,
       });
 
@@ -342,7 +342,7 @@ User Query: "${userQuery}"`;
 
     console.log('[AI Health Assistant] Sending request to Gemini...');
     const interaction = await ai.interactions.create({
-      model: 'gemini-2.0-flash-exp',
+      model: 'gemini-3.6-flash',
       input: systemPrompt,
     });
 

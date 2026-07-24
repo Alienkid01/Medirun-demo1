@@ -22,7 +22,7 @@ async function testGemini() {
     console.log('🔄 Testing simple query...');
     
     const interaction = await ai.interactions.create({
-      model: 'gemini-2.0-flash-exp',
+      model: 'gemini-3.6-flash',
       input: 'Say "Hello from MediRun!" in one sentence.',
     });
 
