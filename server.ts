@@ -59,11 +59,14 @@ const getGeminiClient = () => {
     process.env.GEMINI_API_KEY ||
     process.env.API_KEY ||
     process.env.GOOGLE_API_KEY ||
-    process.env.VITE_GEMINI_API_KEY ||
-    'AQ.Ab8RN6IL4C7gu5TchJQAKnV84t7ZW2fV27B_mZqpFrOskujwDw';
+    process.env.VITE_GEMINI_API_KEY;
+  
   if (!apiKey) {
+    console.error('GEMINI_API_KEY is not configured in environment variables');
     throw new Error('GEMINI_API_KEY is not configured in environment variables');
   }
+  
+  console.log('Initializing Gemini with API key:', apiKey.substring(0, 10) + '...');
   return new GoogleGenAI({ apiKey });
 };
 
