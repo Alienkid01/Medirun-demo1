@@ -105,7 +105,7 @@ Respond ONLY in valid JSON format without markdown ticks or preambles, matching 
 }`;
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.6-flash',
+        model: 'gemini-2.0-flash-exp',
         contents: prompt,
         config: {
           temperature: 0.1,
@@ -236,7 +236,7 @@ Return ONLY valid JSON matching this exact structure without markdown code block
       contentsArray.push(promptText);
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.6-flash',
+        model: 'gemini-2.0-flash-exp',
         contents: contentsArray,
         config: {
           temperature: 0.2,
@@ -326,13 +326,18 @@ apiRouter.post('/nafdac-verify', (req, res) => {
 
 // API: Gemini AI Health & Dosage Assistant (Supports English & Pidgin)
 apiRouter.post('/ai-health-assistant', async (req, res) => {
+  console.log('[AI Health Assistant] Request received');
+  
   const { userQuery, language } = req.body || {};
   if (!userQuery || typeof userQuery !== 'string' || !userQuery.trim()) {
+    console.error('[AI Health Assistant] Invalid request - missing userQuery');
     return res.status(400).json({ error: 'userQuery is required' });
   }
 
   try {
+    console.log('[AI Health Assistant] Initializing Gemini client...');
     const ai = getGeminiClient();
+    console.log('[AI Health Assistant] Client initialized');
 
     const systemPrompt = `You are Dr. MediRun, an empathetic, highly knowledgeable AI Pharmacist Assistant for MediRun in Lagos, Nigeria.
 Language setting: ${language === 'pidgin' ? 'Nigerian Pidgin English' : 'English'}.
@@ -344,8 +349,9 @@ Always emphasize taking prescribed dosages, finishing antibiotic courses, and co
 
 User Query: "${userQuery}"`;
 
+    console.log('[AI Health Assistant] Sending request to Gemini...');
     const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
+      model: 'gemini-2.0-flash-exp',
       contents: systemPrompt,
       config: {
         temperature: 0.3,
@@ -356,9 +362,12 @@ User Query: "${userQuery}"`;
       ? 'No wahala! Take your medicine as doctor tell you with plenty water.'
       : 'Please ensure you take your medication as prescribed with water.');
 
+    console.log('[AI Health Assistant] Response generated successfully');
     return res.json({ answer });
   } catch (err: any) {
-    console.error('AI Health Assistant error:', err?.message || err);
+    console.error('[AI Health Assistant] ERROR:', err?.message || err);
+    console.error('[AI Health Assistant] Stack:', err?.stack);
+    
     const q = (userQuery || '').toLowerCase();
     let fallbackAnswer = '';
 
@@ -384,7 +393,8 @@ User Query: "${userQuery}"`;
       }
     }
 
-    return res.json({ answer: fallbackAnswer });
+    console.log('[AI Health Assistant] Returning fallback answer');
+    return res.json({ answer: fallbackAnswer, fallback: true });
   }
 });
 
@@ -628,9 +638,8 @@ apiRouter.get('/orders/:id', (req, res) => {
   res.json(order);
 });
 
-// Mount apiRouter on both /api and /
+// Mount apiRouter ONLY on /api for Vercel serverless
 app.use('/api', apiRouter);
-app.use('/', apiRouter);
 
 export default app;
 
