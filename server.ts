@@ -614,6 +614,8 @@ app.get('/api/orders/:id', (req, res) => {
   res.json(order);
 });
 
+export default app;
+
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
     const distPath = path.resolve('dist');
@@ -635,4 +637,6 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
