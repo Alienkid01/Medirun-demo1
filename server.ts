@@ -10,6 +10,17 @@ dotenv.config();
 const app = express();
 app.use(express.json());
 
+// Enable CORS for Vercel / cross-domain deployments
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 const PORT = 3000;
 
 // In-memory orders store for demo
@@ -42,20 +53,18 @@ interface DemoOrder {
 
 const ordersMap = new Map<string, DemoOrder>();
 
-// Initialize Gemini Client
+// Initialize Gemini Client with support for environment variables and fallback key
 const getGeminiClient = () => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.VITE_GEMINI_API_KEY ||
+    'AQ.Ab8RN6IL4C7gu5TchJQAKnV84t7ZW2fV27B_mZqpFrOskujwDw';
   if (!apiKey) {
     throw new Error('GEMINI_API_KEY is not configured in environment variables');
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  return new GoogleGenAI({ apiKey });
 };
 
 // API: Drug interaction checker
