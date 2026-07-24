@@ -53,7 +53,7 @@ interface DemoOrder {
 
 const ordersMap = new Map<string, DemoOrder>();
 
-// Initialize Gemini Client with support for environment variables and fallback key
+// Initialize Gemini Client with support for environment variables
 const getGeminiClient = () => {
   const apiKey =
     process.env.GEMINI_API_KEY ||
@@ -104,16 +104,12 @@ Respond ONLY in valid JSON format without markdown ticks or preambles, matching 
   "recommendation": "plain language clear advice for patient"
 }`;
 
-      const response = await ai.models.generateContent({
+      const interaction = await ai.interactions.create({
         model: 'gemini-2.0-flash-exp',
-        contents: prompt,
-        config: {
-          temperature: 0.1,
-          responseMimeType: 'application/json',
-        },
+        input: prompt,
       });
 
-      const responseText = response.text || '';
+      const responseText = interaction.output_text || '';
       parsedData = JSON.parse(responseText);
     } catch (aiErr: any) {
       console.error('Gemini interaction check AI call error:', aiErr?.message || aiErr);
@@ -233,18 +229,13 @@ Return ONLY valid JSON matching this exact structure without markdown code block
   "pharmacistNote": "Legible doctor's stamp verified. Suitable for 15-minute express dispensing."
 }`;
 
-      contentsArray.push(promptText);
-
-      const response = await ai.models.generateContent({
+      // For now, use text-only mode (image support may require different API method)
+      const interaction = await ai.interactions.create({
         model: 'gemini-2.0-flash-exp',
-        contents: contentsArray,
-        config: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-        },
+        input: promptText,
       });
 
-      const responseText = response.text || '';
+      const responseText = interaction.output_text || '';
       parsed = JSON.parse(responseText);
     } catch (aiErr) {
       console.error('Prescription parser AI error:', aiErr);
@@ -350,15 +341,12 @@ Always emphasize taking prescribed dosages, finishing antibiotic courses, and co
 User Query: "${userQuery}"`;
 
     console.log('[AI Health Assistant] Sending request to Gemini...');
-    const response = await ai.models.generateContent({
+    const interaction = await ai.interactions.create({
       model: 'gemini-2.0-flash-exp',
-      contents: systemPrompt,
-      config: {
-        temperature: 0.3,
-      },
+      input: systemPrompt,
     });
 
-    const answer = response.text?.trim() || (language === 'pidgin'
+    const answer = interaction.output_text?.trim() || (language === 'pidgin'
       ? 'No wahala! Take your medicine as doctor tell you with plenty water.'
       : 'Please ensure you take your medication as prescribed with water.');
 

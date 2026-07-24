@@ -21,15 +21,12 @@ async function testGemini() {
     
     console.log('🔄 Testing simple query...');
     
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
-      contents: 'Say "Hello from MediRun!" in one sentence.',
-      config: {
-        temperature: 0.3,
-      },
+    const interaction = await ai.interactions.create({
+      model: 'gemini-2.0-flash-exp',
+      input: 'Say "Hello from MediRun!" in one sentence.',
     });
 
-    const answer = response.text?.trim();
+    const answer = interaction.output_text?.trim();
     
     console.log('✅ Gemini API Response:', answer);
     console.log('\n✅ SUCCESS! Gemini API is working correctly.');
@@ -39,7 +36,7 @@ async function testGemini() {
     console.error('❌ Error testing Gemini API:');
     console.error(error.message || error);
     
-    if (error.message?.includes('API key')) {
+    if (error.message?.includes('API key') || error.message?.includes('apiKey')) {
       console.log('\n💡 Tip: Check if your API key is correct and has proper permissions');
     }
     
