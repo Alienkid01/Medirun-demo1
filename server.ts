@@ -67,8 +67,10 @@ const getGeminiClient = () => {
   return new GoogleGenAI({ apiKey });
 };
 
+const apiRouter = express.Router();
+
 // API: Drug interaction checker
-app.post('/api/check-interactions', async (req, res) => {
+apiRouter.post('/check-interactions', async (req, res) => {
   try {
     const { currentMedications, newDrug } = req.body;
 
@@ -168,7 +170,7 @@ Respond ONLY in valid JSON format without markdown ticks or preambles, matching 
 });
 
 // API: Gemini Vision / OCR Prescription Parser
-app.post('/api/parse-prescription', async (req, res) => {
+apiRouter.post('/parse-prescription', async (req, res) => {
   try {
     const { imageBase64, prescriptionNotes } = req.body || {};
 
@@ -282,7 +284,7 @@ Return ONLY valid JSON matching this exact structure without markdown code block
 });
 
 // API: NAFDAC Mobile Authentication System (MAS) Scratch-Code Verification
-app.post('/api/nafdac-verify', (req, res) => {
+apiRouter.post('/nafdac-verify', (req, res) => {
   const { scratchCode } = req.body;
   if (!scratchCode || scratchCode.length < 6) {
     return res.status(400).json({ error: 'Valid 10 to 12 digit scratch code required' });
@@ -320,7 +322,7 @@ app.post('/api/nafdac-verify', (req, res) => {
 });
 
 // API: Gemini AI Health & Dosage Assistant (Supports English & Pidgin)
-app.post('/api/ai-health-assistant', async (req, res) => {
+apiRouter.post('/ai-health-assistant', async (req, res) => {
   const { userQuery, language } = req.body || {};
   if (!userQuery || typeof userQuery !== 'string' || !userQuery.trim()) {
     return res.status(400).json({ error: 'userQuery is required' });
@@ -384,12 +386,12 @@ User Query: "${userQuery}"`;
 });
 
 // API: Current user info
-app.get('/api/users/me', (req, res) => {
+apiRouter.get('/users/me', (req, res) => {
   res.json(SEED_USER);
 });
 
 // API: Nearby Pharmacies
-app.get('/api/pharmacies/nearby', (req, res) => {
+apiRouter.get('/pharmacies/nearby', (req, res) => {
   const userLat = parseFloat(req.query.lat as string) || SEED_USER.deliveryCoordinates.lat;
   const userLng = parseFloat(req.query.lng as string) || SEED_USER.deliveryCoordinates.lng;
 
@@ -402,7 +404,7 @@ app.get('/api/pharmacies/nearby', (req, res) => {
 });
 
 // API: Drugs listing
-app.get('/api/drugs', (req, res) => {
+apiRouter.get('/drugs', (req, res) => {
   const query = ((req.query.q as string) || '').toLowerCase().trim();
   const category = (req.query.category as string) || 'All';
   const nafdacOnly = req.query.nafdacOnly === 'true';
@@ -431,7 +433,7 @@ app.get('/api/drugs', (req, res) => {
 });
 
 // API: Single Drug
-app.get('/api/drugs/:id', (req, res) => {
+apiRouter.get('/drugs/:id', (req, res) => {
   const drug = SEED_DRUGS.find((d) => d._id === req.params.id);
   if (!drug) {
     return res.status(404).json({ error: 'Drug not found' });
@@ -440,7 +442,7 @@ app.get('/api/drugs/:id', (req, res) => {
 });
 
 // API: Create / Checkout Order
-app.post('/api/orders', (req, res) => {
+apiRouter.post('/orders', (req, res) => {
   const { items, paymentMethod, deliveryAddress, deliveryCoordinates } = req.body;
 
   if (!items || !items.length) {
@@ -543,13 +545,13 @@ app.post('/api/orders', (req, res) => {
 });
 
 // API: Get All Orders (for Pharmacy and Rider dashboards)
-app.get('/api/orders', (req, res) => {
+apiRouter.get('/orders', (req, res) => {
   const allOrders = Array.from(ordersMap.values());
   res.json(allOrders);
 });
 
 // API: Update Order Status (e.g., pharmacy seals order or rider updates delivery step)
-app.patch('/api/orders/:id', (req, res) => {
+apiRouter.patch('/orders/:id', (req, res) => {
   const orderId = req.params.id;
   const { status, progressStep } = req.body;
   const order = ordersMap.get(orderId);
@@ -577,7 +579,7 @@ app.patch('/api/orders/:id', (req, res) => {
 });
 
 // API: Get Order Tracking Status
-app.get('/api/orders/:id', (req, res) => {
+apiRouter.get('/orders/:id', (req, res) => {
   const orderId = req.params.id;
   const order = ordersMap.get(orderId);
 
@@ -622,6 +624,10 @@ app.get('/api/orders/:id', (req, res) => {
 
   res.json(order);
 });
+
+// Mount apiRouter on both /api and /
+app.use('/api', apiRouter);
+app.use('/', apiRouter);
 
 export default app;
 
