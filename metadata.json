@@ -1,0 +1,6 @@
+{
+  "name": "MediRun",
+  "description": "Medication delivery platform for Nigeria with Gemini AI Drug Interaction Checker and live GPS tracking",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
